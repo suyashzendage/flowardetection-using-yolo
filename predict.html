@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Predict Flower</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Montserrat', sans-serif;
+            background: url("{{ url_for('static', filename='back.jpg') }}") no-repeat center center fixed;
+            background-size: cover;
+            color: #fff;
+            scroll-behavior: smooth;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 3em auto;
+            padding: 2em;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #fff;
+            backdrop-filter: blur(6px);
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.4);
+            text-align: center;
+        }
+        
+        .container h2, .container h3 {
+            font-size: 1.8em;
+            margin-bottom: 1em;
+        }
+        
+        .container form {
+            margin: 1.5em 0;
+            padding: 1em;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+        
+        .container input[type="file"],
+        .container input[type="submit"],
+        .container button {
+            margin: 0.5em;
+            padding: 0.7em 1.2em;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-family: inherit;
+        }
+        
+        .container input[type="submit"],
+        .container button {
+            background-color: #ff69b4;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        .container input[type="submit"]:hover,
+        .container button:hover {
+            background-color: #ff85c1;
+        }
+        
+        .container video {
+            border-radius: 10px;
+            margin: 1em 0;
+            border: 2px solid white;
+        }
+        
+        .container .result {
+            margin-top: 2em;
+        }
+        
+        .container .result img {
+            max-width: 300px;
+            border-radius: 10px;
+            margin-top: 1em;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+        
+        .container .logout {
+            display: inline-block;
+            margin-top: 2em;
+            color: #ff69b4;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.1em;
+            transition: color 0.3s ease;
+        }
+        
+        .container .logout:hover {
+            color: #fff;
+        }
+        
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Welcome, {{ username }}! 🌼</h2>
+
+        <!-- File Upload Prediction -->
+        <form action="/predict" method="POST" enctype="multipart/form-data">
+            <input type="file" name="file" required>
+            <input type="submit" value="Predict">
+        </form>
+
+        <hr>
+
+        <!-- Live Camera Prediction -->
+        <h3>Live Camera Detection</h3>
+        <video id="camera" width="300" autoplay></video><br>
+        <canvas id="canvas" width="150" height="150" style="display:none;"></canvas>
+        <form id="liveForm" method="POST" action="/predict" enctype="multipart/form-data">
+            <input type="hidden" name="webcam_image" id="webcam_image">
+            <div class="buttons-container">
+                <button type="button" onclick="startCamera()">Start Camera</button>
+                <button type="button" onclick="captureImage()">Capture</button>
+            </div>
+            <input type="submit" value="Predict">
+        </form>
+
+        {% if predicted_class %}
+        <div class="result">
+            <h2>Prediction Result</h2>
+            <img src="{{ image_path }}" alt="Flower Image"><br><br>
+            <h3>This is a {{ predicted_class.capitalize() }}! 🌸</h3>
+            <p><strong>Confidence:</strong> {{ '%.2f' % (confidence * 100) }}%</p>
+
+            <div style="text-align: left; max-width: 600px; margin-left: auto; margin-right: auto;">
+                <h4>More Information</h4>
+                <p><strong>Scientific Name:</strong> {{ flower_details.scientific_name }}</p>
+                <p><strong>Description:</strong> {{ flower_details.description }}</p>
+                <p><strong>Fun Fact:</strong> {{ flower_details.facts }}</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <br><br><a href="/logout" class="logout">Logout</a>
+    </div>
+
+    <script>
+        let video = document.getElementById('camera');
+        let canvas = document.getElementById('canvas');
+        let webcamInput = document.getElementById('webcam_image');
+
+        function startCamera() {
+            navigator.mediaDevices.getUserMedia({ video: true })
+                .then(stream => {
+                    video.srcObject = stream;
+                })
+                .catch(err => {
+                    console.error("Error accessing webcam: " + err);
+                });
+        }
+
+        function captureImage() {
+            let context = canvas.getContext('2d');
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            let imageData = canvas.toDataURL('image/png');
+            webcamInput.value = imageData;
+        }
+    </script>
+</body>
+</html>

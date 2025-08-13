@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>FloraVision | Flower Detection with AI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- SEO Tags -->
+    <meta name="description" content="FloraVision uses advanced AI to detect flowers and provide multilingual botanical information instantly.">
+    <meta name="keywords" content="FloraVision, AI Flower Detection, YOLOv8, Multilingual Botany, Plant Identifier">
+    <meta name="author" content="FloraVision Team">
+
+    <!-- Fonts & Styles -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="preload" href="{{ url_for('static', filename='back.jpg') }}" as="image">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Montserrat', sans-serif;
+            background: url("{{ url_for('static', filename='back.jpg') }}") no-repeat center center fixed;
+            background-size: cover;
+            color: #fff;
+            scroll-behavior: smooth;
+        }
+
+        .navbar {
+            height: 80px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1em 2em;
+            background-color: rgba(0, 0, 0, 0.6);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #ffc0cb;
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            gap: 1.5em;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: #ff69b4;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 8em 2em;
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        .hero h1 {
+            font-size: 3em;
+            margin-bottom: 0.5em;
+        }
+
+        .hero p {
+            font-size: 1.2em;
+            max-width: 600px;
+            margin: 0 auto 1.5em auto;
+        }
+
+        .hero-btn {
+            background: #ff69b4;
+            color: white;
+            padding: 0.9em 1.8em;
+            border: none;
+            font-weight: bold;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 1em;
+            transition: background 0.3s ease;
+            animation: pulse 2s infinite;
+        }
+
+        .hero-btn:hover {
+            background: #ff85c1;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .features {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 4em 2em;
+            text-align: center;
+        }
+
+        .features h2 {
+            margin-bottom: 2em;
+            font-size: 2em;
+        }
+
+        .feature-boxes {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 2em;
+        }
+
+        .feature {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 2em;
+            width: 250px;
+            border-radius: 12px;
+            backdrop-filter: blur(5px);
+        }
+
+        footer {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 1em;
+            text-align: center;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.2em;
+            }
+
+            .hero p {
+                font-size: 1em;
+            }
+
+            .feature-boxes {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .navbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .nav-links {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1em;
+                margin-top: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+    <div class="logo">🌸 FloraVision</div>
+    <ul class="nav-links">
+        <li><a href="{{ url_for('index') }}">Home</a></li>
+        <li><a href="{{ url_for('home') }}">Try Model</a></li>
+        {% if session.get('username') %}
+            <li><a href="{{ url_for('logout') }}">Logout</a></li>
+        {% else %}
+            <li><a href="{{ url_for('login') }}">Login</a></li>
+            <li><a href="{{ url_for('register') }}">Register</a></li>
+        {% endif %}
+    </ul>
+</nav>
+
+<!-- Hero Section -->
+<header class="hero">
+    <div class="hero-content">
+        <h1>Welcome to FloraVision 🌺</h1>
+        <p>Identify flowers with the power of AI and explore botanical information in seconds, now in multiple languages.</p>
+        <a href="{{ url_for('home') }}" class="hero-btn">Try It Now</a>
+    </div>
+</header>
+
+<!-- Features Section -->
+<section class="features">
+    <h2>Why Choose FloraVision?</h2>
+    <div class="feature-boxes">
+        <div class="feature">
+            <h3>🔍 AI Detection</h3>
+            <p>Instantly recognize multiple flower species using our cutting-edge cnn model.</p>
+        </div>
+        <div class="feature">
+            <h3>📚 Learn More</h3>
+            <p>Get detailed flower facts like care tips, origins, and symbolism across cultures.</p>
+        </div>
+        <div class="feature">
+            <h3>🌐 Multi-Language</h3>
+            <p>Explore floral data in English, Marathi, and more for wider accessibility.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer>
+    <p>&copy; 2025 FloraVision. Made with 💐 for nature lovers around the world.</p>
+</footer>
+
+</body>
+</html>
